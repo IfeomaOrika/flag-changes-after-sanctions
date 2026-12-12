@@ -1,5 +1,7 @@
 # Flag Hopping After Sanctions
 
+**Live page:** [ifeomaorika.github.io/flag-changes-after-sanctions](https://ifeomaorika.github.io/flag-changes-after-sanctions/)
+
 An examination of post-designation flag changes among 663 vessels on the UK Sanctions List, using two releases of Global Fishing Watch's Global Vessel Identity dataset (v4.0 and v5.0).
 
 ## The Question
