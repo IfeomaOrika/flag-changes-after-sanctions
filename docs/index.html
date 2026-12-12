@@ -186,9 +186,11 @@ q.oninput=sel.oninput=draw;draw();
 // ---- map
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const GROUP={reg:['registry_correlated_candidate_no_competing_AIS_identity','candidate_registry_correlated_but_competing_AIS_identity_present'],conf:['conflicting_AIS_identity_no_exact_candidate_registry_match'],ais:['AIS_only_candidate_no_detected_overlapping_identity_conflict']};
-const map=L.map('map',{worldCopyJump:false,minZoom:1,scrollWheelZoom:false}).setView([15,20],2);
-const dark=matchMedia('(prefers-color-scheme: dark)').matches;
-L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark?'dark_nolabels':'light_nolabels'}/{z}/{x}/{y}{r}.png`,{attribution:'&copy; OpenStreetMap contributors &copy; CARTO',maxZoom:8}).addTo(map);
+const map=L.map('map',{minZoom:1,maxZoom:6,scrollWheelZoom:false,zoomSnap:0.25,attributionControl:true});
+map.fitBounds([[-40,-110],[65,150]]);document.getElementById('map').style.background=css('--bg');
+map.attributionControl.addAttribution('Borders: Natural Earth');
+const LIT=new Set(ROWS.filter(x=>x.cand).flatMap(x=>[x.base,x.cand]));
+fetch('world.json').then(r=>r.json()).then(w=>{L.geoJSON(w,{interactive:false,style:f=>({weight:.6,color:css('--line'),fillColor:LIT.has(f.properties.a)?css('--muted'):css('--card'),fillOpacity:LIT.has(f.properties.a)?.35:1})}).addTo(map).bringToBack()});
 const layer=L.layerGroup().addTo(map);
 function arc(a,b){let [y1,x1]=[a[1],a[2]],[y2,x2]=[b[1],b[2]];if(x2-x1>180)x2-=360;else if(x1-x2>180)x2+=360;
  const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,k=0.22;const cx=mx-dy*k,cy=my+dx*k;const pts=[];
@@ -198,7 +200,7 @@ function drawMap(){layer.clearLayers();const g=document.getElementById('mcls').v
  document.getElementById('mcount').textContent=rs.length+' vessels, '+new Set(rs.map(x=>x.base+'>'+x.cand)).size+' routes';
  const flows={},out={},inn={};rs.forEach(x=>{const k=x.base+'>'+x.cand;flows[k]=(flows[k]||0)+1;out[x.base]=(out[x.base]||0)+1;inn[x.cand]=(inn[x.cand]||0)+1});
  Object.entries(flows).sort((a,b)=>a[1]-b[1]).forEach(([k,n])=>{const [b,c]=k.split('>');if(!GEO[b]||!GEO[c]||b===c)return;
-  L.polyline(arc(GEO[b],GEO[c]),{color:css('--c2'),weight:1+Math.sqrt(n)*1.6,opacity:.35+Math.min(n,20)/40})
+  L.polyline(arc(GEO[b],GEO[c]),{color:css('--c2'),weight:.7+Math.sqrt(n)*1.1,opacity:.22+Math.min(n,24)/36})
    .bindTooltip(`${nm(b)} → ${nm(c)}: <b>${n}</b> vessel${n>1?'s':''}`,{sticky:true}).on('click',()=>setFlow({b,c},nm(b)+' → '+nm(c))).addTo(layer)});
  Object.entries(out).forEach(([c,n])=>{if(!GEO[c])return;L.circleMarker([GEO[c][1],GEO[c][2]],{radius:3+Math.sqrt(n)*1.4,color:css('--c1'),fillColor:css('--c1'),fillOpacity:.75,weight:1})
   .bindTooltip(`${nm(c)}: <b>${n}</b> left this flag`).on('click',()=>setFlow({b:c},'From '+nm(c))).addTo(layer)});
